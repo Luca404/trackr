@@ -1,4 +1,4 @@
-name: Quality and security
+name: Frontend quality and security
 on:
   pull_request:
   push:
@@ -22,30 +22,3 @@ jobs:
         env:
           VITE_SUPABASE_URL: http://127.0.0.1:54321
           VITE_SUPABASE_PUBLISHABLE_KEY: test-publishable-key
-  database:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Start isolated PostgreSQL
-        run: >-
-          docker run -d --name supabase_db_trackr
-          -e POSTGRES_PASSWORD=test-only-password
-          postgres:17
-      - name: Wait for PostgreSQL
-        run: |
-          for i in {1..30}; do
-            docker exec supabase_db_trackr pg_isready -U postgres && exit 0
-            sleep 2
-          done
-          exit 1
-      - name: Create Supabase test roles
-        run: |
-          docker exec -i supabase_db_trackr psql -v ON_ERROR_STOP=1 -U postgres -d postgres <<'SQL'
-          DO $$ BEGIN
-            IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
-            IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
-            IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
-          END $$;
-          SQL
-      - run: scripts/test-db-security.sh bootstrap
-      - run: scripts/test-db-concurrency.sh

@@ -56,8 +56,12 @@ npm run preview
 
 ### Local development with Supabase CLI
 
+Clone the private [shared backend](https://github.com/Luca404/trackrs-supabase) as a sibling named `supabase`. The app's shortcut points there. Run CLI commands in the parent directory. Frontend builds work without the backend checkout. The backend CI owns SQL security and concurrency checks. The local `scripts/test-db-*.sh` wrappers still run the shared tests.
+
 ```bash
-# Requires Docker
+# Check the current local Docker stack before starting it
+supabase status
+# For a new installation only
 supabase start
 
 # Inspect the shared migration ledger before any changes

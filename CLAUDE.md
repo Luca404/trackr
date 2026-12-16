@@ -92,10 +92,10 @@ Vercel, auto-deploy on push to `main`; production: `https://trackr-dusky.vercel.
 
 ## Known issues
 
-Render keepalive is implemented through Supabase Cron plus `pg_net`: `trackr-render-keepalive` every 10 minutes calls public `/health`, timeout 180s, no credentials or portfolio computation. See `docs/render-keepalive.md` for operational status, checks and pause/remove commands. Recap is already prioritized; measured backend computation and durable market-data caching are the next performance follow-ups.
+The old Render keepalive was removed by migration 20261213212000. See `docs/render-keepalive.md` for operational status, checks and pause/remove commands. Recap is already prioritized; measured backend computation and durable market-data caching are the next performance follow-ups.
 
 See `docs/README.md` for current docs and historical plans. Known issues: `docs/known-issues.md`; change log: `docs/code-changes.md`; improvements backlog: `docs/future-improvements.md`.
 
 ## Supabase
 
-The CLI project is `supabase/` in this checkout. The hosted project and migration history are shared with fitTrackr; synchronize the applied history before a push and inspect `supabase db push --dry-run`. Never run `supabase db reset --linked`. Security tests use a separate local database, not the application database.
+The shared private backend repository is `Luca404/trackrs-supabase`, cloned as `../supabase`. The in-app `supabase` shortcut points there. Commit migrations and SQL tests in that repository only. From the Trackrs parent, inspect `supabase migration list --linked` and `supabase db push --linked --dry-run` before applying reviewed changes. Never run `supabase db reset --linked`. Use isolated security test databases.
